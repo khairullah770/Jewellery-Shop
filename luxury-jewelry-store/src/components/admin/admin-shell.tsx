@@ -14,7 +14,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#faf6ef_0%,#fffdf9_100%)]">
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[260px_1fr] lg:px-8">
-        <aside className="glass-panel rounded-[32px] p-6 lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)]">
+        <aside className="glass-panel rounded-[28px] p-5 sm:p-6 lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)] lg:rounded-[32px]">
           <div className="space-y-4">
             <div>
               <div className="script-title text-4xl">Jewel</div>

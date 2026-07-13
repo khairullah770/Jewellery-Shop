@@ -39,7 +39,7 @@ export function ShopBrowser({ products, categories }: { products: ProductItem[];
 
   return (
     <div className="space-y-8">
-      <div className="glass-panel grid gap-4 rounded-[32px] p-5 lg:grid-cols-[1.4fr_0.6fr_0.7fr]">
+      <div className="glass-panel grid gap-4 rounded-[28px] p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[1.4fr_0.6fr_0.7fr]">
         <Input
           placeholder="Search jewellery, materials, or collections"
           value={query}
@@ -68,7 +68,7 @@ export function ShopBrowser({ products, categories }: { products: ProductItem[];
             </option>
           ))}
         </select>
-        <div className="lg:col-span-3">
+        <div className="sm:col-span-2 lg:col-span-3">
           <div className="mb-2 flex items-center justify-between text-sm text-muted">
             <span>Price filter</span>
             <span>Up to ${maxPrice.toLocaleString()}</span>
@@ -85,14 +85,19 @@ export function ShopBrowser({ products, categories }: { products: ProductItem[];
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-sm text-muted">
+      <div className="flex flex-col gap-3 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>{filtered.length} pieces found</p>
-        <Button variant="ghost" size="sm" onClick={() => {
-          setQuery("");
-          setCategory("All");
-          setSort("newest");
-          setMaxPrice(5000);
-        }}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-start sm:self-auto"
+          onClick={() => {
+            setQuery("");
+            setCategory("All");
+            setSort("newest");
+            setMaxPrice(5000);
+          }}
+        >
           Reset filters
         </Button>
       </div>

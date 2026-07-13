@@ -14,17 +14,17 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.3 }}
-        className="relative aspect-[4/5] overflow-hidden rounded-[32px] border border-black/5 bg-white"
+        className="relative aspect-[4/5] overflow-hidden rounded-[24px] border border-black/5 bg-white sm:rounded-[32px]"
       >
         <Image src={active} alt={name} fill className="object-cover" />
       </motion.div>
-      <div className="grid grid-cols-4 gap-3">
+      <div className="flex gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-4 sm:overflow-visible sm:pb-0">
         {images.map((image) => (
           <button
             key={image}
             type="button"
             onClick={() => setActive(image)}
-            className="relative aspect-square overflow-hidden rounded-[20px] border border-black/10"
+            className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-[16px] border border-black/10 sm:w-auto sm:rounded-[20px]"
           >
             <Image src={image} alt={name} fill className="object-cover" />
           </button>

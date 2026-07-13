@@ -11,28 +11,39 @@ export default function ContactPage() {
       <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Contact"
-          title="Speak with our concierge team"
-          description="Use this page for customer inquiries, private appointments, and premium order requests."
+          title="Connect with our Afghan Jewellery Experts"
+          description="For private consultations, wholesale partnerships, custom orders, and authentic Afghan handmade treasures, our team is here to assist you."
         />
 
         <Card className="mt-10 grid gap-6 p-6 md:grid-cols-2">
           <div className="space-y-4">
-            <h3 className="text-2xl font-semibold">Send a message</h3>
+            <h3 className="text-2xl font-semibold">Send an enquiry</h3>
             <div className="space-y-3">
               <Input placeholder="Your name" />
               <Input placeholder="Email address" type="email" />
-              <Textarea placeholder="Tell us what you are looking for" />
+              <Input placeholder="WhatsApp number" type="tel" />
+              <Textarea placeholder="Tell us about the products you are interested in" />
               <Button>Submit enquiry</Button>
             </div>
           </div>
           <div className="space-y-4 rounded-[24px] bg-gold-soft p-6">
-            <h3 className="text-2xl font-semibold">Visit us</h3>
+            <h3 className="text-2xl font-semibold">Our Location</h3>
             <p className="text-sm leading-7 text-muted">
-              12 King Street, Mayfair, London
+              Afghanistan 📍
               <br />
-              hello@jewelstore.com
+              Authentic Afghan Jewellery &amp; Clothing
               <br />
-              +44 (20) 5555 0123
+              Manufacturer &amp; Global Wholesale Supplier
+              <br />
+              Established Since 1990
+              <br />
+              <br />
+              WhatsApp:
+              <br />
+              +93 788 158 249
+              <br />
+              <br />
+              Worldwide Shipping 🌍✈️
             </p>
           </div>
         </Card>

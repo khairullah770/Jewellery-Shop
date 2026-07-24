@@ -6,21 +6,24 @@ import { ProductCard } from "@/components/site/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { getProductBySlug, getRelatedProducts, products } from "@/lib/data";
+import { getProductBySlugData, getProductsData } from "@/lib/catalog";
 
 export function generateStaticParams() {
-  return products.map((product) => ({ slug: product.slug }));
+  return [];
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlugData(slug);
 
   if (!product) {
     notFound();
   }
 
-  const relatedProducts = getRelatedProducts(product.category, product.slug);
+  const relatedProducts = (await getProductsData()).filter(
+    (item) => item.slug !== product.slug && item.category === product.category,
+  )
+    .slice(0, 3);
 
   return (
     <PublicShell>
@@ -42,13 +45,23 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </div>
               <div className="grid gap-4 text-sm sm:grid-cols-2">
                 <div>
-                  <p className="text-muted">Material</p>
-                  <p className="font-medium">{product.material}</p>
+                  <p className="text-muted">Category</p>
+                  <p className="font-medium">{product.category}</p>
+                </div>
+                <div>
+                  <p className="text-muted">Subcategory</p>
+                  <p className="font-medium">{product.subcategory}</p>
                 </div>
                 <div>
                   <p className="text-muted">Availability</p>
                   <p className="font-medium">{product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}</p>
                 </div>
+                {product.material ? (
+                  <div>
+                    <p className="text-muted">Material</p>
+                    <p className="font-medium">{product.material}</p>
+                  </div>
+                ) : null}
               </div>
               <div className="flex flex-wrap gap-3 pt-2">
                 <Button size="lg">Add to cart</Button>

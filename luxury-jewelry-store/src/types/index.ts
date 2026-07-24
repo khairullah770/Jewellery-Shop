@@ -12,7 +12,18 @@ export interface UserProfile {
 export interface CategoryItem {
   id?: string;
   name: string;
+  slug?: string;
   image: string;
+  description?: string;
+  createdAt?: string;
+}
+
+export interface SubcategoryItem {
+  id?: string;
+  name: string;
+  slug?: string;
+  categoryId?: string;
+  categoryName?: string;
   createdAt?: string;
 }
 
@@ -23,7 +34,10 @@ export interface ProductItem {
   description: string;
   price: number;
   category: string;
-  material: string;
+  categoryId?: string;
+  subcategory: string;
+  subcategoryId?: string;
+  material?: string;
   images: string[];
   stock: number;
   featured: boolean;

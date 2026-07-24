@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import { SectionHeading } from "@/components/site/section-heading";
 import { CategoryForm } from "@/components/admin/category-form";
-import { categories } from "@/lib/data";
+import { getCategoryById } from "@/actions/categories";
 
 export default async function EditCategoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const category = categories.find((item) => item.name === id);
+  const category = await getCategoryById(id);
 
   if (!category) {
     notFound();
@@ -19,10 +19,12 @@ export default async function EditCategoryPage({ params }: { params: Promise<{ i
         description="Adjust the category label or replace the hero image used by the public shop filters."
       />
       <CategoryForm
-        categoryId={category.name}
+        categoryId={category._id?.toString()}
         initialValues={{
           name: category.name,
+          slug: category.slug,
           image: category.image,
+          description: category.description,
         }}
       />
     </div>

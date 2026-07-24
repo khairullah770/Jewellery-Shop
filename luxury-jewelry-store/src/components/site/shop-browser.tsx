@@ -14,11 +14,28 @@ const sortOptions = [
 
 type SortValue = (typeof sortOptions)[number]["value"];
 
-export function ShopBrowser({ products, categories }: { products: ProductItem[]; categories: string[] }) {
+export function ShopBrowser({
+  products,
+  categories,
+  subcategories,
+}: {
+  products: ProductItem[];
+  categories: string[];
+  subcategories: { name: string; category?: string }[];
+}) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
+  const [subcategory, setSubcategory] = useState("All");
   const [sort, setSort] = useState<SortValue>("newest");
   const [maxPrice, setMaxPrice] = useState(5000);
+
+  const availableSubcategories = useMemo(() => {
+    if (category === "All") {
+      return subcategories;
+    }
+
+    return subcategories.filter((item) => item.category === category);
+  }, [category, subcategories]);
 
   const filtered = useMemo(() => {
     return [...products]
@@ -27,19 +44,20 @@ export function ShopBrowser({ products, categories }: { products: ProductItem[];
           product.name.toLowerCase().includes(query.toLowerCase()) ||
           product.description.toLowerCase().includes(query.toLowerCase());
         const matchesCategory = category === "All" || product.category === category;
+        const matchesSubcategory = subcategory === "All" || product.subcategory === subcategory;
         const matchesPrice = product.price <= maxPrice;
-        return matchesQuery && matchesCategory && matchesPrice;
+        return matchesQuery && matchesCategory && matchesSubcategory && matchesPrice;
       })
       .sort((left, right) => {
         if (sort === "low-to-high") return left.price - right.price;
         if (sort === "high-to-low") return right.price - left.price;
         return right.createdAt && left.createdAt ? +new Date(right.createdAt) - +new Date(left.createdAt) : 0;
       });
-  }, [category, maxPrice, products, query, sort]);
+  }, [category, maxPrice, products, query, sort, subcategory]);
 
   return (
     <div className="space-y-8">
-      <div className="glass-panel grid gap-4 rounded-[28px] p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[1.4fr_0.6fr_0.7fr]">
+      <div className="glass-panel grid gap-4 rounded-[28px] p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[1.2fr_0.6fr_0.6fr_0.6fr]">
         <Input
           placeholder="Search jewellery, materials, or collections"
           value={query}
@@ -54,6 +72,18 @@ export function ShopBrowser({ products, categories }: { products: ProductItem[];
           {categories.map((option) => (
             <option key={option} value={option}>
               {option}
+            </option>
+          ))}
+        </select>
+        <select
+          value={subcategory}
+          onChange={(event) => setSubcategory(event.target.value)}
+          className="h-11 rounded-full border border-black/10 bg-white px-4 text-sm outline-none"
+        >
+          <option value="All">All subcategories</option>
+          {availableSubcategories.map((option) => (
+            <option key={option.name} value={option.name}>
+              {option.name}
             </option>
           ))}
         </select>
@@ -94,6 +124,7 @@ export function ShopBrowser({ products, categories }: { products: ProductItem[];
           onClick={() => {
             setQuery("");
             setCategory("All");
+            setSubcategory("All");
             setSort("newest");
             setMaxPrice(5000);
           }}

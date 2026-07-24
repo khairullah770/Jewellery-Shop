@@ -1,13 +1,19 @@
 import { PublicShell } from "@/components/site/public-shell";
 import { SectionHeading } from "@/components/site/section-heading";
 import { ShopBrowser } from "@/components/site/shop-browser";
-import { categories, products } from "@/lib/data";
+import { getCategoriesData, getProductsData, getSubcategoriesData } from "@/lib/catalog";
 
 export const metadata = {
   title: "Shop",
 };
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  const [categories, subcategories, products] = await Promise.all([
+    getCategoriesData(),
+    getSubcategoriesData(),
+    getProductsData(),
+  ]);
+
   return (
     <PublicShell>
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -20,6 +26,10 @@ export default function ShopPage() {
           <ShopBrowser
             products={products}
             categories={categories.map((category) => category.name)}
+            subcategories={subcategories.map((subcategory) => ({
+              name: subcategory.name,
+              category: subcategory.categoryName,
+            }))}
           />
         </div>
       </section>

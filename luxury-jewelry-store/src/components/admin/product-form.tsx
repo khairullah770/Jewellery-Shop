@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -11,17 +11,40 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { slugify } from "@/lib/slug";
 import { productSchema, type ProductFormValues } from "@/lib/validators";
+
+type CategoryOption = {
+  id: string;
+  name: string;
+  slug?: string;
+};
+
+type SubcategoryOption = {
+  id: string;
+  name: string;
+  slug?: string;
+  categoryId?: string;
+};
 
 type ProductFormProps = {
   initialValues?: Partial<ProductFormValues>;
   productId?: string;
   submitLabel?: string;
+  categories: CategoryOption[];
+  subcategories: SubcategoryOption[];
 };
 
-export function ProductForm({ initialValues, productId, submitLabel = "Save product" }: ProductFormProps) {
+export function ProductForm({
+  initialValues,
+  productId,
+  submitLabel = "Save product",
+  categories,
+  subcategories,
+}: ProductFormProps) {
   const router = useRouter();
   const [imageUrls, setImageUrls] = useState<string[]>(initialValues?.images ?? []);
+  const [pendingPreviews, setPendingPreviews] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
 
   const form = useForm<ProductFormValues>({
@@ -31,7 +54,8 @@ export function ProductForm({ initialValues, productId, submitLabel = "Save prod
       slug: initialValues?.slug ?? "",
       description: initialValues?.description ?? "",
       price: initialValues?.price ?? 0,
-      category: initialValues?.category ?? "",
+      categoryId: initialValues?.categoryId ?? "",
+      subcategoryId: initialValues?.subcategoryId ?? "",
       material: initialValues?.material ?? "",
       images: initialValues?.images ?? [],
       stock: initialValues?.stock ?? 0,
@@ -39,9 +63,34 @@ export function ProductForm({ initialValues, productId, submitLabel = "Save prod
     },
   });
 
+  const selectedCategoryId = form.watch("categoryId");
+  const filteredSubcategories = useMemo(
+    () => subcategories.filter((subcategory) => subcategory.categoryId === selectedCategoryId),
+    [selectedCategoryId, subcategories],
+  );
+
+  useEffect(() => {
+    if (form.getValues("subcategoryId") && !filteredSubcategories.some((subcategory) => subcategory.id === form.getValues("subcategoryId"))) {
+      form.setValue("subcategoryId", "", { shouldValidate: true });
+    }
+  }, [filteredSubcategories, form]);
+
   useEffect(() => {
     form.setValue("images", imageUrls, { shouldValidate: true });
   }, [form, imageUrls]);
+
+  useEffect(() => {
+    return () => {
+      pendingPreviews.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [pendingPreviews]);
+
+  const selectedCategory = categories.find((category) => category.id === selectedCategoryId);
+  const selectedSubcategory = filteredSubcategories.find(
+    (subcategory) => subcategory.id === form.watch("subcategoryId"),
+  );
+
+  const uploadFolder = `afghan-store/${slugify(selectedCategory?.slug ?? selectedCategory?.name ?? "jewellery")}/${slugify(selectedSubcategory?.slug ?? selectedSubcategory?.name ?? "general")}`;
 
   async function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
@@ -49,8 +98,12 @@ export function ProductForm({ initialValues, productId, submitLabel = "Save prod
 
     setIsUploading(true);
     try {
+      const previews = files.map((file) => URL.createObjectURL(file));
+      setPendingPreviews(previews);
+
       const formData = new FormData();
       files.forEach((file) => formData.append("files", file));
+      formData.append("folder", uploadFolder);
 
       const response = await fetch("/api/upload", { method: "POST", body: formData });
       const data = await response.json();
@@ -60,6 +113,7 @@ export function ProductForm({ initialValues, productId, submitLabel = "Save prod
       }
 
       setImageUrls((current) => [...current, ...(data.urls as string[])]);
+      setPendingPreviews([]);
       toast.success("Images uploaded successfully");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Upload failed");
@@ -110,11 +164,36 @@ export function ProductForm({ initialValues, productId, submitLabel = "Save prod
         </div>
         <div className="space-y-2">
           <Label>Category</Label>
-          <Input {...form.register("category")} placeholder="Rings" />
+            <select
+              {...form.register("categoryId")}
+              className="h-11 w-full rounded-full border border-black/10 bg-white px-4 text-sm outline-none"
+            >
+              <option value="">Select category</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
         </div>
         <div className="space-y-2">
-          <Label>Material</Label>
-          <Input {...form.register("material")} placeholder="18k gold, diamonds" />
+            <Label>Subcategory</Label>
+            <select
+              {...form.register("subcategoryId")}
+              className="h-11 w-full rounded-full border border-black/10 bg-white px-4 text-sm outline-none"
+              disabled={!selectedCategoryId}
+            >
+              <option value="">Select subcategory</option>
+              {filteredSubcategories.map((subcategory) => (
+                <option key={subcategory.id} value={subcategory.id}>
+                  {subcategory.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label>Material</Label>
+            <Input {...form.register("material")} placeholder="Optional material note" />
         </div>
         <div className="space-y-2">
           <Label>Stock</Label>
@@ -125,16 +204,31 @@ export function ProductForm({ initialValues, productId, submitLabel = "Save prod
       <div className="space-y-3">
         <Label>Upload product images</Label>
         <Input type="file" accept="image/*" multiple onChange={handleUpload} />
-        <p className="text-xs text-muted">Uploaded images are sent to Cloudinary and previewed below.</p>
+        <p className="text-xs text-muted">Select images to preview immediately, then upload them to Cloudinary in the folder for the chosen category and subcategory.</p>
       </div>
+
+      {pendingPreviews.length ? (
+        <div className="space-y-3">
+          <p className="text-xs uppercase tracking-[0.2em] text-muted">Pending upload</p>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {pendingPreviews.map((url) => (
+              <div key={url} className="rounded-[24px] border border-black/10 p-2">
+                <div className="relative h-44 overflow-hidden rounded-[18px]">
+                  <Image src={url} alt="Pending preview" fill className="object-cover" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {imageUrls.length ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {imageUrls.map((url) => (
             <div key={url} className="rounded-[24px] border border-black/10 p-2">
-                  <div className="relative h-44 overflow-hidden rounded-[18px]">
-                    <Image src={url} alt="Product preview" fill className="object-cover" />
-                  </div>
+              <div className="relative h-44 overflow-hidden rounded-[18px]">
+                <Image src={url} alt="Product preview" fill className="object-cover" />
+              </div>
               <Button
                 type="button"
                 variant="ghost"

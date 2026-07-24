@@ -22,7 +22,7 @@ export function extractPublicId(url: string) {
   return match?.[1] ?? null;
 }
 
-export async function uploadImage(file: File, folder = "luxury-jewelry-store") {
+export async function uploadImage(file: File, folder = "afghan-store") {
   if (!isCloudinaryConfigured()) {
     throw new Error("Cloudinary is not configured.");
   }

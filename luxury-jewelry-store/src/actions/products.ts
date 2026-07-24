@@ -1,24 +1,57 @@
 import { revalidatePath } from "next/cache";
+import { isValidObjectId } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
 import { deleteImages } from "@/lib/cloudinary";
 import { slugify } from "@/lib/slug";
 import { productSchema, type ProductFormValues } from "@/lib/validators";
 import { ProductModel } from "@/models/Product";
+import { getProductsData, type CatalogProductDocument } from "@/lib/catalog";
 
 async function ensureDatabase() {
   await connectToDatabase();
 }
 
-export async function getProducts() {
+export async function getProducts(): Promise<CatalogProductDocument[]> {
+  if (!process.env.MONGODB_URI) {
+    return (await getProductsData()).map((product) => ({
+      _id: product.id ?? product.slug,
+      name: product.name,
+      slug: product.slug,
+      description: product.description,
+      price: product.price,
+      categoryId: product.categoryId ?? product.category,
+      subcategoryId: product.subcategoryId ?? product.subcategory,
+      material: product.material,
+      images: product.images,
+      stock: product.stock,
+      featured: product.featured,
+      createdAt: product.createdAt,
+      updatedAt: product.updatedAt,
+    }));
+  }
+
   await ensureDatabase();
-  return ProductModel.find().sort({ createdAt: -1 }).lean();
+  return (await ProductModel.find()
+    .populate("categoryId", "name slug")
+    .populate("subcategoryId", "name slug")
+    .sort({ createdAt: -1 })
+    .lean()) as unknown as CatalogProductDocument[];
 }
 
-export async function getProductById(id: string) {
+export async function getProductById(id: string): Promise<CatalogProductDocument | null> {
+  if (!process.env.MONGODB_URI) {
+    const fallbackProducts = await getProductsData();
+    return (
+      fallbackProducts.find((product) => product.id === id || product.slug === id) ?? null
+    ) as CatalogProductDocument | null;
+  }
+
   await ensureDatabase();
-  return ProductModel.findById(id).orFail().lean().catch(async () => {
-    return ProductModel.findOne({ slug: id }).lean();
-  });
+  const query = isValidObjectId(id) ? { _id: id } : { slug: id };
+  return (await ProductModel.findOne(query)
+    .populate("categoryId", "name slug")
+    .populate("subcategoryId", "name slug")
+    .lean()) as CatalogProductDocument | null;
 }
 
 export async function createProduct(values: ProductFormValues) {
@@ -34,10 +67,12 @@ export async function createProduct(values: ProductFormValues) {
   return product;
 }
 
-export async function updateProduct(id: string, values: ProductFormValues) {
+export async function updateProduct(id: string, values: ProductFormValues): Promise<CatalogProductDocument | null> {
   await ensureDatabase();
   const payload = productSchema.parse(values);
-  const current = (await ProductModel.findById(id)) ?? (await ProductModel.findOne({ slug: id }));
+  const current = isValidObjectId(id)
+    ? await ProductModel.findById(id)
+    : await ProductModel.findOne({ slug: id });
 
   if (!current) {
     throw new Error("Product not found");
@@ -56,12 +91,14 @@ export async function updateProduct(id: string, values: ProductFormValues) {
 
   revalidatePath("/admin/dashboard");
   revalidatePath("/admin/products");
-  return product;
+  return product as CatalogProductDocument | null;
 }
 
 export async function deleteProduct(id: string) {
   await ensureDatabase();
-  const product = (await ProductModel.findById(id)) ?? (await ProductModel.findOne({ slug: id }));
+  const product = isValidObjectId(id)
+    ? await ProductModel.findById(id)
+    : await ProductModel.findOne({ slug: id });
 
   if (product) {
     await deleteImages(product.images);

@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { categorySchema, type CategoryFormValues } from "@/lib/validators";
+import { Textarea } from "@/components/ui/textarea";
 
 export function CategoryForm({
   initialValues,
@@ -25,7 +26,9 @@ export function CategoryForm({
     resolver: zodResolver(categorySchema),
     defaultValues: {
       name: initialValues?.name ?? "",
+      slug: initialValues?.slug ?? "",
       image: initialValues?.image ?? "",
+      description: initialValues?.description ?? "",
     },
   });
 
@@ -61,8 +64,16 @@ export function CategoryForm({
         <Input {...form.register("name")} placeholder="Rings" />
       </div>
       <div className="space-y-2">
+        <Label>Slug</Label>
+        <Input {...form.register("slug")} placeholder="rings" />
+      </div>
+      <div className="space-y-2">
         <Label>Image URL</Label>
         <Input {...form.register("image")} placeholder="https://images.unsplash.com/..." />
+      </div>
+      <div className="space-y-2 md:col-span-2">
+        <Label>Description</Label>
+        <Textarea {...form.register("description")} placeholder="Curated category description" />
       </div>
       <Button type="button" disabled={isPending} onClick={form.handleSubmit(onSubmit)}>
         {isPending ? "Saving..." : categoryId ? "Update category" : "Create category"}

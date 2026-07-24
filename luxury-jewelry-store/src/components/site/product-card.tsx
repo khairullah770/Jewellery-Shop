@@ -23,7 +23,7 @@ export function ProductCard({ product }: { product: ProductItem }) {
           <div className="space-y-3 p-5">
             <div className="flex items-center justify-between gap-4">
               <h3 className="font-semibold text-foreground">{product.name}</h3>
-              <Badge className="shrink-0">{product.category}</Badge>
+              <Badge className="shrink-0">{product.subcategory || product.category}</Badge>
             </div>
             <p className="line-clamp-2 text-sm leading-6 text-muted">{product.description}</p>
             <div className="flex items-center justify-between pt-1">

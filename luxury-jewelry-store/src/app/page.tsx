@@ -8,9 +8,24 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { collections, featuredProducts, newArrivals, testimonials } from "@/lib/data";
+import { testimonials } from "@/lib/data";
+import { getCategoriesData, getProductsData } from "@/lib/catalog";
 
-export default function Home() {
+export default async function Home() {
+  const [categories, featuredProductsData, newArrivalsData] = await Promise.all([
+    getCategoriesData(),
+    getProductsData({ featuredOnly: true }),
+    getProductsData(),
+  ]);
+
+  const collectionsToShow = categories.slice(0, 3).map((category) => ({
+    slug: category.slug ?? category.name,
+    name: category.name,
+    label: category.description ?? "Collection",
+    description: category.description ?? "Curated catalog section.",
+    image: category.image,
+  }));
+
   return (
     <PublicShell>
       <HomeHero />
@@ -22,7 +37,7 @@ export default function Home() {
           description="Curated edits for bridal, everyday elegance, and statement gifting, all presented with a modern luxury point of view."
         />
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {collections.map((collection) => (
+          {collectionsToShow.map((collection) => (
             <Card key={collection.slug} className="group overflow-hidden p-0">
               <div className="relative aspect-[5/4] overflow-hidden">
                 <Image
@@ -52,7 +67,7 @@ export default function Home() {
           description="A selection of newly introduced designs to keep the storefront feeling current and editorial."
         />
         <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-          {newArrivals.map((product) => (
+          {newArrivalsData.slice(0, 4).map((product) => (
             <ProductCard key={product.slug} product={product} />
           ))}
         </div>
@@ -87,7 +102,7 @@ export default function Home() {
             </div>
           </Card>
           <div className="grid gap-6 sm:grid-cols-2">
-            {featuredProducts.map((product) => (
+            {featuredProductsData.map((product) => (
               <ProductCard key={product.slug} product={product} />
             ))}
           </div>

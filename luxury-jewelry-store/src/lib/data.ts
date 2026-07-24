@@ -76,6 +76,7 @@ export const products: ProductItem[] = [
       "A luminous solitaire ring with pavé shoulders and a clean, timeless silhouette.",
     price: 1890,
     category: "Rings",
+    subcategory: "Rings",
     material: "18k yellow gold, diamond",
     images: [
       "https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=1200&q=80",
@@ -91,6 +92,7 @@ export const products: ProductItem[] = [
       "A sculpted necklace with soft movement and a flattering neckline drape.",
     price: 2640,
     category: "Necklaces",
+    subcategory: "Necklace",
     material: "18k gold vermeil, cultured pearls",
     images: [
       "https://images.unsplash.com/photo-1611107683227-e9060eccd846?auto=format&fit=crop&w=1200&q=80",
@@ -106,6 +108,7 @@ export const products: ProductItem[] = [
       "Elegant drop earrings that balance softness, shine, and striking presence.",
     price: 980,
     category: "Earrings",
+    subcategory: "Earrings",
     material: "Sterling silver, freshwater pearls",
     images: [
       "https://images.unsplash.com/photo-1617038220312-9b3f003f1f6a?auto=format&fit=crop&w=1200&q=80",
@@ -121,6 +124,7 @@ export const products: ProductItem[] = [
       "A radiant line bracelet designed to layer beautifully or stand alone.",
     price: 2140,
     category: "Bracelets",
+    subcategory: "Bracelets",
     material: "18k white gold, lab-grown diamonds",
     images: [
       "https://images.unsplash.com/photo-1603974372039-adc49044b6bd?auto=format&fit=crop&w=1200&q=80",
@@ -136,6 +140,7 @@ export const products: ProductItem[] = [
       "A watch with architectural lines, polished accents, and a luxury finish.",
     price: 3580,
     category: "Watches",
+    subcategory: "Watches",
     material: "Stainless steel, sapphire crystal",
     images: [
       "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=1200&q=80",
@@ -151,6 +156,7 @@ export const products: ProductItem[] = [
       "A complete bridal set with a romantic glow and matching accents.",
     price: 4990,
     category: "Bridal Collection",
+    subcategory: "Bridal Collection",
     material: "Platinum, diamonds, pearl accents",
     images: [
       "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1200&q=80",

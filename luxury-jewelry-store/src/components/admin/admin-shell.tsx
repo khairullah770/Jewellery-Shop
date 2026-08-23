@@ -1,6 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
+import { AdminAuthActions } from "@/components/admin/admin-auth-actions";
+
+type AdminShellProps = {
+  children: ReactNode;
+  isAuthenticated: boolean;
+  email?: string | null;
+};
 
 const links = [
   { href: "/admin/dashboard", label: "Dashboard" },
@@ -11,7 +18,7 @@ const links = [
   { href: "/", label: "Storefront" },
 ];
 
-export function AdminShell({ children }: { children: ReactNode }) {
+export function AdminShell({ children, isAuthenticated, email }: AdminShellProps) {
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#faf6ef_0%,#fffdf9_100%)]">
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[260px_1fr] lg:px-8">
@@ -21,6 +28,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <div className="script-title text-4xl">Jewel</div>
               <Badge className="mt-3">Admin</Badge>
             </div>
+            <AdminAuthActions isAuthenticated={isAuthenticated} email={email} />
             <nav className="flex flex-col gap-2 pt-4 text-sm">
               {links.map((link) => (
                 <Link

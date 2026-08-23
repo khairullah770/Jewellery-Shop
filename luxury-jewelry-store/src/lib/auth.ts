@@ -5,6 +5,7 @@ import { connectToDatabase } from "@/lib/db";
 import { UserModel } from "@/models/User";
 
 export const authOptions: NextAuthOptions = {
+  secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",
   },
